@@ -11,6 +11,7 @@ import { TealIconRow } from './components/TealIconRow';
 import { StopwatchChip } from './components/StopwatchChip';
 import { SettingsModal } from './components/SettingsModal';
 import { KeyboardHelpModal } from './components/KeyboardHelpModal';
+import { ReferenceWarning } from './components/ReferenceWarning';
 import { OnboardingTour } from './components/OnboardingTour';
 import { RotateNotice } from './components/RotateNotice';
 import { AudioErrorToast } from './components/AudioErrorToast';
@@ -170,6 +171,8 @@ function App() {
           />
         </div>
         <div className="flex items-center gap-2">
+          {/* A4 off 440 Hz — on the main screen, not just in the menu. */}
+          <ReferenceWarning />
           {/* Compact stopwatch — surfaces in the header on the wide layout
               when the menu is hidden but a stopwatch session is active, so
               it stays visible. */}

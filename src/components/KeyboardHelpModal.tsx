@@ -22,6 +22,7 @@ const BLACK = [
 ];
 
 const SHORTCUTS: { keys: string[]; label: string }[] = [
+  { keys: ['←', '→'], label: 'Previous / next note (in the chosen scale)' },
   { keys: ['↑', '↓'], label: 'Octave up / down' },
   { keys: ['Q'], label: 'Toggle auto-detect' },
   { keys: ['+', '−'], label: 'Reference pitch (A4)' },
@@ -211,7 +212,8 @@ export function KeyboardHelpModal() {
           </div>
 
           <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
-            Note keys select a pitch only while auto-detect is off. Space, Enter and the reference-pitch keys work any time.
+            Note keys and arrows select a pitch only while auto-detect is off. With a scale chosen, ← → step through
+            that scale's notes; on Chromatic they move a semitone. Space, Enter and the reference-pitch keys work any time.
           </p>
         </div>
       </div>

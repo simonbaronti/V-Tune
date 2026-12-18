@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useTunerStore } from '../store/tunerStore';
 import { startAudio, stopAudio, updateWorkletTargets } from '../audio/AudioEngine';
 import { noteToFrequency, NOTE_NAMES } from '../utils/notes';
+import { stepNote } from '../utils/noteStep';
+import { findScale } from '../data/scales';
 
 const NOTE_KEYS: Record<string, number> = {
   'a': 0,  // C
@@ -120,10 +122,31 @@ export function useKeyboardShortcuts() {
         return;
       }
 
-      // Arrow left/right used to nudge a global cents offset. They don't
-      // any more: that offset was a second reference nothing on screen
-      // showed, and a stray keypress could re-pitch an entire instrument.
-      // The reference is the A4 field, and only the A4 field.
+      // Arrow left/right: previous / next note — a semitone in chromatic,
+      // or the neighbouring note of the chosen scale. (These keys once
+      // nudged a global cents offset, a second reference nothing on screen
+      // showed. Stepping the *target* is safe: what you're tuning to is
+      // always the note shown, and the reference is still only the A4 field.)
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !store.autoDetect) {
+        e.preventDefault();
+        const next = stepNote(
+          store.currentNote,
+          e.key === 'ArrowRight' ? 1 : -1,
+          findScale(store.selectedScaleId),
+        );
+        if (!next) return; // already at the bottom / top
+        const idx = NOTE_NAMES.indexOf(next.name);
+        store.setCurrentNote({
+          name: next.name,
+          flatName: next.name,
+          octave: next.octave,
+          midi: (next.octave + 1) * 12 + idx,
+          frequency: noteToFrequency(next.name, next.octave, store.referenceFreq),
+          centsOff: 0,
+        });
+        updateWorkletTargets();
+        return;
+      }
 
       // Q: toggle auto detect
       if (e.key === 'q') {

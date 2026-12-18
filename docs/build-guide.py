@@ -1235,9 +1235,14 @@ def build(out_path: Path):
 
     story.append(Paragraph('Everything else', s['h2']))
     story.append(settings_table([
+        (f'{LEFT} / {RIGHT}', 'Previous / next note. On Chromatic that’s a '
+                              'semitone; with a scale chosen, it steps through '
+                              'that scale’s notes only.'),
         (f'{UP} / {DOWN}', 'Octave up / down.'),
         ('Q', 'Toggle AUTO note detection.'),
-        ('+ / −', 'Reference pitch (A4) up / down.'),
+        ('+ / −', 'Reference pitch (A4) up / down. Whenever A4 isn’t 440 Hz '
+                  'the main screen shows it in amber, with a Reset to 440 '
+                  'button.'),
         ('Space', 'Slides the main menu in and out on a wide window. On a '
                   'narrow one, where there is no side menu, it starts / stops '
                   'the tuner instead.'),

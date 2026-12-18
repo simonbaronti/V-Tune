@@ -183,8 +183,10 @@ export function ReferenceBar() {
               className="flex-1 text-center text-base font-medium tabular-nums min-w-0 rounded"
               style={{
                 background: 'var(--bg-tertiary)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border)',
+                // Off concert pitch reads in the warning colour here too, to
+                // match the chip on the main screen (ReferenceWarning).
+                color: referenceFreq === 440 ? 'var(--text-primary)' : 'var(--accent-yellow)',
+                border: `1px solid ${referenceFreq === 440 ? 'var(--border)' : 'var(--accent-yellow)'}`,
                 padding: '4px 2px',
               }}
             />

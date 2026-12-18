@@ -93,3 +93,15 @@ html, body, #root {
 * {
   box-sizing: border-box;
 }
+
+/* Reference-pitch chip (ReferenceWarning): a short pop each time A4 changes
+   while it's off 440, so a stray +/− keypress is seen when it happens. */
+@keyframes ref-warning-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-yellow) 70%, transparent); }
+  30% { transform: scale(1.08); }
+  100% { transform: scale(1); box-shadow: 0 0 0 10px transparent; }
+}
+.ref-warning { animation: ref-warning-pop 600ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .ref-warning { animation: none; }
+}
