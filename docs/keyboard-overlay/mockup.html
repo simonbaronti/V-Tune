@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>V-Tune keyboard kit — laptop mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  /* A top-down laptop with the kit applied, rendered to an image for the website. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 1600px; height: 1100px; overflow: hidden; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    background: radial-gradient(120% 90% at 50% 40%, #262630 0%, #14141a 70%, #0c0c10 100%); position: relative; }
+  .laptop { position: absolute; left: 110px; top: 40px; width: 1380px; height: 1020px; border-radius: 38px;
+    background: linear-gradient(180deg, #d7d9de 0%, #c9ccd2 55%, #bfc2c9 100%);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.55), inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(0,0,0,0.12); }
+  .hinge { position: absolute; left: 0; right: 0; top: 0; height: 26px; border-radius: 38px 38px 0 0;
+    background: linear-gradient(180deg, #2a2b30, #45474d); }
+  .speaker { position: absolute; top: 150px; width: 70px; height: 470px; border-radius: 8px;
+    background-image: radial-gradient(circle, rgba(0,0,0,0.38) 1.4px, transparent 1.6px); background-size: 9px 9px; }
+  .well { position: absolute; left: 105px; top: 140px; width: 1170px; height: 482px; border-radius: 14px;
+    background: #2e3036; box-shadow: inset 0 2px 6px rgba(0,0,0,0.6); }
+  .key { position: absolute; border-radius: 9px; background: linear-gradient(180deg, #212226 0%, #18191c 100%);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 2px 2px rgba(0,0,0,0.5); color: #9a9ba3; font-size: 13px; }
+  .key .leg { position: absolute; left: 9px; top: 7px; }
+  .sticker { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); border-radius: 9px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35); }
+  .sticker b { font-size: 22px; line-height: 1; font-weight: 800; }
+  .sticker b.word { font-size: 14px; }
+  .sticker i { font-style: normal; font-size: 11px; line-height: 1; font-weight: 600; }
+  .trackpad { position: absolute; left: 440px; top: 668px; width: 500px; height: 310px; border-radius: 18px;
+    background: linear-gradient(180deg, #cfd2d8, #c4c7cd); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12), inset 0 2px 3px rgba(0,0,0,0.08); }
+  .paper { position: absolute; background: #fff; border-radius: 4px; box-shadow: 0 10px 18px rgba(0,0,0,0.28), 0 1px 2px rgba(0,0,0,0.25); }
+</style>
+</head>
+<body>
+<div class="laptop">
+  <div class="hinge"></div>
+  <div class="speaker" style="left: 22px"></div>
+  <div class="speaker" style="right: 22px"></div>
+  <div class="well" id="well"></div>
+  <div class="trackpad"></div>
+  <!-- compact octave strip, printed on paper and laid beside the trackpad -->
+  <div class="paper" id="strip" style="left: 965px; top: 700px; width: 330px; height: 236px; transform: rotate(-4deg); padding: 14px 14px 12px"></div>
+  <!-- desk card corner peeking from under the laptop -->
+</div>
+<script>
+const P = 78, K = 70;
+const well = document.getElementById('well');
+const looks = {
+  white: { bg: '#ffffff', main: '#14141c', hint: '#6a6a7a' },
+  black: { bg: '#101014', main: '#ffffff', hint: '#67e8f9', ring: '0 0 0 1px rgba(103,232,249,0.35)' },
+  ctl: { bg: '#1d4ed8', main: '#ffffff', hint: '#dbe6ff' },
+  pitch: { bg: '#ffc800', main: '#14141c', hint: '#5a4500' },
+};
+function key(u, y, w, h, leg, st) {
+  const el = document.createElement('div');
+  el.className = 'key';
+  el.style.cssText = `left:${10 + u * P}px;top:${y}px;width:${w * P - (P - K)}px;height:${h}px`;
+  if (st) {
+    const l = looks[st.kind];
+    const sw = st.w || 60, sh = Math.min(60, h - 10);
+    el.innerHTML = `<div class="sticker" style="width:${sw}px;height:${sh}px;background:${l.bg};${l.ring ? 'box-shadow:' + l.ring + ',0 1px 2px rgba(0,0,0,0.45)' : ''}">
+      <b class="${st.label.length > 2 ? 'word' : ''}" style="color:${l.main}">${st.label}</b><i style="color:${l.hint}">${st.hint}</i></div>`;
+  } else if (leg) {
+    el.innerHTML = `<span class="leg">${leg}</span>`;
+  }
+  well.appendChild(el);
+}
+const R = (n) => 10 + n * P; // row tops
+// function row (short keys)
+key(0, 10, 1.5, 38, 'esc');
+for (let i = 0; i < 12; i++) key(1.5 + i, 10, 1, 38, 'F' + (i + 1));
+key(13.5, 10, 1.5, 38, '');
+// number row
+const y1 = 58;
+['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].forEach((k, i) => key(i, y1, 1, K, k));
+key(11, y1, 1, K, '', { kind: 'pitch', label: 'A4−', hint: '−' });
+key(12, y1, 1, K, '', { kind: 'pitch', label: 'A4+', hint: '=' });
+key(13, y1, 2, K, 'delete');
+// qwerty
+const y2 = y1 + P;
+key(0, y2, 1.5, K, 'tab');
+key(1.5, y2, 1, K, '', { kind: 'ctl', label: 'AUTO', hint: 'Q' });
+key(2.5, y2, 1, K, '', { kind: 'black', label: 'C#', hint: 'W' });
+key(3.5, y2, 1, K, '', { kind: 'black', label: 'D#', hint: 'E' });
+key(4.5, y2, 1, K, 'R');
+key(5.5, y2, 1, K, '', { kind: 'black', label: 'F#', hint: 'T' });
+key(6.5, y2, 1, K, '', { kind: 'black', label: 'G#', hint: 'Y' });
+key(7.5, y2, 1, K, '', { kind: 'black', label: 'A#', hint: 'U' });
+['I', 'O', 'P', '[', ']'].forEach((k, i) => key(8.5 + i, y2, 1, K, k));
+key(13.5, y2, 1.5, K, '\\');
+// home row
+const y3 = y2 + P;
+key(0, y3, 1.75, K, 'caps lock');
+[['C', 'A'], ['D', 'S'], ['E', 'D'], ['F', 'F'], ['G', 'G'], ['A', 'H'], ['B', 'J']].forEach((n, i) => key(1.75 + i, y3, 1, K, '', { kind: 'white', label: n[0], hint: n[1] }));
+['K', 'L', ';', "'"].forEach((k, i) => key(8.75 + i, y3, 1, K, k));
+key(12.75, y3, 2.25, K, '', { kind: 'ctl', label: 'START', hint: 'return', w: 104 });
+// shift row
+const y4 = y3 + P;
+key(0, y4, 2.25, K, 'shift');
+['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/'].forEach((k, i) => key(2.25 + i, y4, 1, K, k));
+key(12.25, y4, 2.75, K, 'shift');
+// bottom row
+const y5 = y4 + P;
+key(0, y5, 1, K, 'fn');
+key(1, y5, 1, K, 'ctrl');
+key(2, y5, 1, K, 'opt');
+key(3, y5, 1.25, K, 'cmd');
+key(4.25, y5, 5.5, K, '', { kind: 'ctl', label: 'MENU', hint: 'space', w: 220 });
+key(9.75, y5, 1.25, K, 'cmd');
+key(11, y5, 1, K, 'opt');
+key(12, y5 + 36, 1, 34, '←');
+key(13, y5, 1, 34, '↑');
+key(13, y5 + 36, 1, 34, '↓');
+key(14, y5 + 36, 1, 34, '→');
+
+// the compact octave strip on paper
+const strip = document.getElementById('strip');
+const kw = 40;
+let html = `<div style="font-size:11px;font-weight:800;letter-spacing:1px;color:#0e7490;margin-bottom:8px">V-TUNE · NOTE KEYS</div><div style="position:relative;width:${kw * 7}px;height:150px;margin:0 auto">`;
+[['C', 'A'], ['D', 'S'], ['E', 'D'], ['F', 'F'], ['G', 'G'], ['A', 'H'], ['B', 'J']].forEach((n, i) => {
+  html += `<div style="position:absolute;left:${i * kw}px;top:0;width:${kw}px;height:150px;border:2px solid #14141c;border-radius:0 0 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding-bottom:8px">
+    <span style="font-size:16px;font-weight:800;color:#14141c">${n[0]}</span><span style="font-size:10px;font-weight:600;color:#fff;background:#0e7490;border-radius:3px;padding:2px 5px">${n[1]}</span></div>`;
+});
+[['C#', 'W', 1], ['D#', 'E', 2], ['F#', 'T', 4], ['G#', 'Y', 5], ['A#', 'U', 6]].forEach((n) => {
+  html += `<div style="position:absolute;left:${n[2] * kw - 13}px;top:0;width:26px;height:90px;background:#14141c;border-radius:0 0 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding-bottom:6px">
+    <span style="font-size:10px;font-weight:800;color:#fff">${n[0]}</span><span style="font-size:9px;font-weight:600;color:#67e8f9">${n[1]}</span></div>`;
+});
+html += '</div><div style="margin-top:8px;font-size:10px;color:#4a4a5c;text-align:center">Q auto · − = A4 · ← → note · ↑ ↓ octave</div>';
+strip.innerHTML = html;
+</script>
+</body>
+</html>

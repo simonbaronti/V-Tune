@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>V-Tune keyboard overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  /* Each .sheet is one printed page at true size (96 px = 1 in). */
+  @page landscape { size: A4 landscape; margin: 0; }
+  @page portrait { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9d9e0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .toolbar { position: sticky; top: 0; z-index: 2; display: flex; gap: 16px; align-items: center; padding: 10px 20px; background: #14141c; color: #e6e6ee; font-size: 13px; }
+  .toolbar button { font: inherit; font-weight: 600; padding: 6px 12px; border-radius: 6px; border: 1px solid #3a3a48; background: #22222c; color: #e6e6ee; cursor: pointer; }
+  .toolbar button[aria-pressed="true"] { background: #06b6d4; border-color: #06b6d4; color: #0b0b10; }
+  .sheets { display: flex; flex-direction: column; align-items: center; gap: 32px; padding: 32px 0 64px; }
+  .sheet { position: relative; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,0.18); display: flex; flex-direction: column; }
+  .land { width: 1123px; height: 794px; page: landscape; }
+  .port { width: 794px; height: 1123px; page: portrait; }
+  h1 { margin: 0 0 2px; line-height: 1; font-weight: 800; letter-spacing: -0.5px; }
+  p { margin: 0; }
+  .abs { position: absolute; }
+  .key { position: absolute; border-radius: 8px; display: flex; flex-direction: column; }
+  .key .cap { font-size: 12px; line-height: 1; font-weight: 600; }
+  .key .main { line-height: 1; font-weight: 800; }
+  .legend h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+  .legend h3 i { width: 12px; height: 12px; border-radius: 3px; }
+  .legend p { font-size: 13px; line-height: 1.5; }
+  .section-title { font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #0e7490; }
+  .section-title span { font-weight: 400; letter-spacing: 0; color: #4a4a5c; }
+  .cut { border: 2px dashed #8a8a9c; border-radius: 10px; }
+  .chip { min-width: 54px; text-align: center; border: 2px solid; border-radius: 5px; padding: 3px 0; font-weight: 800; }
+  .sticker { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @media print {
+    html, body { background: none; }
+    .toolbar { display: none; }
+    .sheets { display: block; padding: 0; }
+    .sheet { box-shadow: none; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <strong>V-Tune keyboard overlay</strong>
+  <span>Desk card in dark and low-ink versions</span>
+  <span style="margin-left:auto">Print: A4, scale 100% / Actual size, margins None, background graphics on</span>
+  <button type="button" onclick="window.print()">Print…</button>
+</div>
+<div class="sheets">
+  <section class="sheet land" id="card"></section>
+  <section class="sheet land" id="card-light"></section>
+  <section class="sheet land" id="strip"></section>
+  <section class="sheet port" id="stickers"></section>
+</div>
+<script>
+const $ = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+/* ---------- 1 · Desk card ---------- */
+function renderCard(ink, id) {
+  const dark = ink === 'dark';
+  const P = dark ? {
+    page: '#0b0b10', ink: '#e6e6ee', soft: '#a3a3b4', rule: '#24242e',
+    ghost: { bg: 'transparent', bd: '#2a2a36', cap: '#5e5e6e' },
+    white: { bg: '#f1f1f5', bd: '#f1f1f5', cap: '#5a5a6a', main: '#0b0b10' },
+    black: { bg: '#000000', bd: '#06b6d4', cap: '#8a8a9c', main: '#22d3ee' },
+    nav: { bg: 'rgba(0,232,120,0.10)', bd: '#00e878', cap: '#8fe0b6', main: '#00e878' },
+    pitch: { bg: 'rgba(255,200,0,0.10)', bd: '#ffc800', cap: '#e6cc80', main: '#ffc800' },
+    ctl: { bg: 'rgba(96,165,250,0.10)', bd: '#60a5fa', cap: '#a9c8f5', main: '#60a5fa' },
+    cyan: '#22d3ee', green: '#00e878', amber: '#ffc800', blue: '#60a5fa', logo: 'wordmark.svg',
+  } : {
+    page: '#ffffff', ink: '#14141c', soft: '#55556a', rule: '#d6d6e0',
+    ghost: { bg: 'transparent', bd: '#d6d6e0', cap: '#a0a0b0' },
+    white: { bg: '#ffffff', bd: '#14141c', cap: '#6a6a7a', main: '#14141c' },
+    black: { bg: '#14141c', bd: '#14141c', cap: '#b4b4c4', main: '#ffffff' },
+    nav: { bg: '#ffffff', bd: '#00a95a', cap: '#3d8a63', main: '#047857' },
+    pitch: { bg: '#ffffff', bd: '#d9a400', cap: '#8a7330', main: '#7a5a00' },
+    ctl: { bg: '#ffffff', bd: '#2563eb', cap: '#5a7fc8', main: '#1d4ed8' },
+    cyan: '#0891b2', green: '#047857', amber: '#7a5a00', blue: '#1d4ed8', logo: 'wordmark-ink.svg',
+  };
+  const U = 60, GAP = 6, keys = [];
+  const add = (u, y, w, h, cat, cap, main, fs) => {
+    const c = P[cat], small = h < 40;
+    keys.push(`<div class="key" style="left:${Math.round(u * U)}px;top:${y}px;width:${Math.round(w * U - GAP)}px;height:${h}px;border:${cat === 'ghost' ? 1 : 2}px solid ${c.bd};background:${c.bg};justify-content:${small ? 'center' : 'space-between'};align-items:${small ? 'center' : 'stretch'};padding:${small ? 0 : '6px 7px'}">
+      <span class="cap" style="color:${c.cap}">${cap || ''}</span>
+      <span class="main" style="font-size:${fs || 13}px;color:${c.main};align-self:${small ? 'center' : 'flex-end'}">${main || ''}</span></div>`);
+  };
+  const row = (start, y, list) => list.forEach((l, i) => add(start + i, y, 1, 54, 'ghost', l));
+  add(0, 0, 1.5, 42, 'ctl', 'esc', 'DESELECT', 12);
+  row(0, 54, ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
+  add(11, 54, 1, 54, 'pitch', '−', 'A4 −');
+  add(12, 54, 1, 54, 'pitch', '=', 'A4 +');
+  add(13, 54, 2, 54, 'ghost', 'delete');
+  add(0, 114, 1.5, 54, 'ghost', 'tab');
+  add(1.5, 114, 1, 54, 'ctl', 'Q', 'AUTO');
+  [['W', 'C#'], ['E', 'D#']].forEach((n, i) => add(2.5 + i, 114, 1, 54, 'black', n[0], n[1], 20));
+  add(4.5, 114, 1, 54, 'ghost', 'R');
+  [['T', 'F#'], ['Y', 'G#'], ['U', 'A#']].forEach((n, i) => add(5.5 + i, 114, 1, 54, 'black', n[0], n[1], 20));
+  row(8.5, 114, ['I', 'O', 'P', '[', ']']);
+  add(13.5, 114, 1.5, 54, 'ghost', '\\');
+  add(0, 174, 1.75, 54, 'ghost', 'caps');
+  [['A', 'C'], ['S', 'D'], ['D', 'E'], ['F', 'F'], ['G', 'G'], ['H', 'A'], ['J', 'B']].forEach((n, i) => add(1.75 + i, 174, 1, 54, 'white', n[0], n[1], 22));
+  row(8.75, 174, ['K', 'L', ';', "'"]);
+  add(12.75, 174, 2.25, 54, 'ctl', 'enter', 'START / STOP', 12);
+  add(0, 234, 2.25, 54, 'ghost', 'shift');
+  row(2.25, 234, ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/']);
+  add(12.25, 234, 2.75, 54, 'ghost', 'shift');
+  add(0, 294, 1.25, 54, 'ghost', 'ctrl');
+  add(1.25, 294, 1.25, 54, 'ghost', 'opt');
+  add(2.5, 294, 1.25, 54, 'ghost', 'cmd');
+  add(3.75, 294, 5.5, 54, 'ctl', 'space', 'MENU');
+  add(9.25, 294, 1.25, 54, 'ghost', 'cmd');
+  add(10.5, 294, 1.25, 54, 'ghost', 'opt');
+  add(11.75, 294, 1, 54, 'nav', 'prev', '←', 18);
+  add(12.75, 294, 1, 24, 'nav', '', '↑', 14);
+  add(12.75, 324, 1, 24, 'nav', '', '↓', 14);
+  add(13.75, 294, 1, 54, 'nav', 'next', '→', 18);
+  const leg = (color, title, text) => `<div class="legend" style="display:flex;flex-direction:column;gap:8px"><h3 style="color:${color}"><i style="background:${color}"></i>${title}</h3><p>${text}</p></div>`;
+  const el = document.getElementById(id);
+  el.style.cssText = `padding:44px 56px 40px;background:${P.page};color:${P.ink};gap:26px`;
+  el.innerHTML = `
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px">
+      <div style="display:flex;align-items:flex-end;gap:22px"><img src="${P.logo}" alt="V-Tune" style="height:44px;display:block"><h1 style="font-size:30px">Keyboard shortcuts</h1></div>
+      <p style="font-size:14px;line-height:1.4;color:${P.soft};text-align:right;max-width:360px">Switch AUTO off with <b style="color:${P.ink}">Q</b>, then the note keys and arrows pick your target.</p>
+    </div>
+    <div style="position:relative;width:894px;height:348px;align-self:center">${keys.join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;border-top:1px solid ${P.rule};padding-top:22px">
+      ${leg(P.cyan, 'NOTES', 'A S D F G H J play C D E F G A B. W E T Y U add the sharps, just like a piano.')}
+      ${leg(P.green, 'STEP &amp; OCTAVE', '← → previous / next note: a semitone on Chromatic, or only your chosen scale’s notes. ↑ ↓ change octave.')}
+      ${leg(P.amber, 'REFERENCE A4', '− and = move A4 by 1 Hz. Not on 440? V-Tune shows it in amber with Reset to 440.')}
+      ${leg(P.blue, 'CONTROLS', 'Q auto-detect · Enter start / stop · Space menu · Esc deselects a strobe band.')}
+    </div>
+    <div style="margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:${P.soft}"><span>Precision strobe tuning for handpans</span><span>vtune-app.com</span></div>`;
+}
+
+/* ---------- 2 · True-size strip ---------- */
+function renderStrip() {
+  const PITCH = 72; // 19.05 mm = 0.75 in = 72 CSS px
+  const S = {
+    ghost: { bg: 'transparent', bd: '#d0d0da', cap: '#8a8a9c', main: '#14141c', bw: 1 },
+    white: { bg: '#ffffff', bd: '#14141c', cap: '#6a6a7a', main: '#14141c', bw: 2 },
+    black: { bg: '#14141c', bd: '#14141c', cap: '#b4b4c4', main: '#ffffff', bw: 2 },
+    pitch: { bg: '#ffffff', bd: '#d9a400', cap: '#8a7330', main: '#7a5a00', bw: 2 },
+    ctl: { bg: '#ffffff', bd: '#2563eb', cap: '#5a7fc8', main: '#1d4ed8', bw: 2 },
+  };
+  const cells = [];
+  const add = (u, tier, cat, cap, main, fs) => {
+    const s = S[cat];
+    cells.push(`<div class="abs" style="left:${12 + Math.round(u * PITCH)}px;top:${12 + tier * 46}px;width:66px;height:40px;border-radius:6px;border:${s.bw}px solid ${s.bd};background:${s.bg};display:flex;align-items:flex-end;justify-content:space-between;padding:4px 6px">
+      <span style="font-size:12px;line-height:1;font-weight:600;color:${s.cap};align-self:flex-start">${cap}</span>
+      <span style="font-size:${fs || 13}px;line-height:1;font-weight:800;color:${s.main}">${main || ''}</span></div>`);
+  };
+  ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].forEach((k, i) => add(i, 0, 'ghost', k));
+  add(11, 0, 'pitch', '−', 'A4−');
+  add(12, 0, 'pitch', '=', 'A4+');
+  add(1.5, 1, 'ctl', 'Q', 'AUTO');
+  add(2.5, 1, 'black', 'W', 'C#', 18);
+  add(3.5, 1, 'black', 'E', 'D#', 18);
+  add(4.5, 1, 'ghost', 'R');
+  add(5.5, 1, 'black', 'T', 'F#', 18);
+  add(6.5, 1, 'black', 'Y', 'G#', 18);
+  add(7.5, 1, 'black', 'U', 'A#', 18);
+  ['I', 'O', 'P', '['].forEach((k, i) => add(8.5 + i, 1, 'ghost', k));
+  [['A', 'C'], ['S', 'D'], ['D', 'E'], ['F', 'F'], ['G', 'G'], ['H', 'A'], ['J', 'B']].forEach((n, i) => add(1.75 + i, 2, 'white', n[0], n[1], 20));
+  ['K', 'L', ';', "'"].forEach((k, i) => add(8.75 + i, 2, 'ghost', k));
+  const whites = [['C', 'A'], ['D', 'S'], ['E', 'D'], ['F', 'F'], ['G', 'G'], ['A', 'H'], ['B', 'J']].map((n, i) =>
+    `<div class="abs" style="left:${i * 72}px;top:0;width:72px;height:128px;border:2px solid #14141c;border-radius:0 0 8px 8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:10px">
+      <span style="font-size:22px;line-height:1;font-weight:800">${n[0]}</span>
+      <span style="font-size:12px;line-height:1;font-weight:600;color:#fff;background:#0e7490;border-radius:4px;padding:3px 6px">${n[1]}</span></div>`).join('');
+  const blacks = [['C#', 'W', 1], ['D#', 'E', 2], ['F#', 'T', 4], ['G#', 'Y', 5], ['A#', 'U', 6]].map((n) =>
+    `<div class="abs" style="left:${n[2] * 72 - 23}px;top:0;width:46px;height:76px;background:#14141c;border-radius:0 0 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding-bottom:8px">
+      <span style="font-size:14px;line-height:1;font-weight:800;color:#fff">${n[0]}</span>
+      <span style="font-size:12px;line-height:1;font-weight:600;color:#67e8f9">${n[1]}</span></div>`).join('');
+  const chip = (bd, c, k, t) => `<div style="display:flex;gap:10px;align-items:center"><b class="chip" style="border-color:${bd};color:${c}">${k}</b>${t}</div>`;
+  const el = document.getElementById('strip');
+  el.style.cssText = 'padding:44px 56px 40px;background:#fff;color:#14141c;gap:22px';
+  el.innerHTML = `
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px">
+      <div style="display:flex;align-items:flex-end;gap:22px"><img src="wordmark-ink.svg" alt="V-Tune" style="height:40px;display:block"><h1 style="font-size:26px">Piano strip · true size</h1></div>
+      <p style="font-size:13px;line-height:1.45;color:#4a4a5c;text-align:right;max-width:440px">Print at <b style="color:#14141c">100% / Actual size</b>, not Fit to page. Cut on the dashed line and lay the strip above your number row.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="section-title">A · FULL-ROW STRIP <span>each label sits in its key’s column (standard 19 mm key spacing)</span></div>
+      <div class="cut" style="align-self:flex-start;position:relative;width:964px;height:160px">${cells.join('')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="section-title">B · COMPACT OCTAVE <span>for laptops: sits below the screen or beside the trackpad</span></div>
+      <div class="cut" style="align-self:flex-start;display:flex;gap:28px;padding:14px 18px">
+        <div style="position:relative;width:504px;height:128px">${whites}${blacks}</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;align-content:center;width:420px;font-size:13px;line-height:1.3">
+          ${chip('#2563eb', '#1d4ed8', 'Q', 'auto-detect')}
+          ${chip('#d9a400', '#7a5a00', '− =', 'A4 −1 / +1 Hz')}
+          ${chip('#00a95a', '#047857', '← →', 'prev / next note')}
+          ${chip('#00a95a', '#047857', '↑ ↓', 'octave')}
+          ${chip('#2563eb', '#1d4ed8', 'enter', 'start / stop')}
+          ${chip('#2563eb', '#1d4ed8', 'space', 'menu')}
+          ${chip('#2563eb', '#1d4ed8', 'esc', 'deselect band')}
+          <div style="display:flex;align-items:center;color:#4a4a5c">Notes &amp; arrows: AUTO off</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="position:relative;width:378px;height:14px;border-left:2px solid #14141c;border-right:2px solid #14141c"><div class="abs" style="left:0;right:0;top:6px;height:2px;background:#14141c"></div></div>
+        <span style="font-size:12px;color:#4a4a5c">This bar should measure exactly 100 mm. If not, your printer scaled the page.</span>
+      </div>
+      <span style="font-size:12px;color:#4a4a5c">vtune-app.com</span>
+    </div>`;
+}
+
+/* ---------- 3 · Keycap stickers ---------- */
+function renderStickers() {
+  const MM = 96 / 25.4;
+  const looks = {
+    white: { bg: '#ffffff', bd: '#9a9aac', bw: 1, main: '#14141c', hint: '#6a6a7a' },
+    black: { bg: '#14141c', bd: '#14141c', bw: 1, main: '#ffffff', hint: '#67e8f9' },
+    ctl: { bg: '#1d4ed8', bd: '#1d4ed8', bw: 1, main: '#ffffff', hint: '#dbe6ff' },
+    pitch: { bg: '#ffc800', bd: '#e0b000', bw: 1, main: '#14141c', hint: '#5a4500' },
+  };
+  const outline = {
+    white: { bg: '#ffffff', bd: '#14141c', bw: 2, main: '#14141c', hint: '#6a6a7a' },
+    black: { bg: '#ffffff', bd: '#0891b2', bw: 2, main: '#0e7490', hint: '#6a6a7a' },
+    ctl: { bg: '#ffffff', bd: '#2563eb', bw: 2, main: '#1d4ed8', hint: '#6a6a7a' },
+    pitch: { bg: '#ffffff', bd: '#d9a400', bw: 2, main: '#7a5a00', hint: '#6a6a7a' },
+  };
+  const set = (title, sub, mm, L) => {
+    const u = Math.round(mm * MM);
+    const st = (kind, label, hint, wu = 1) => {
+      const l = L[kind], long = label.length > 2;
+      const fs = long ? (mm >= 14 ? 13 : 12) : (mm >= 14 ? 20 : 17);
+      return `<div class="sticker" style="width:${Math.round(u * wu + 10 * (wu - 1))}px;height:${u}px;border-radius:${Math.round(u * 0.16)}px;background:${l.bg};border:${l.bw}px solid ${l.bd};gap:${mm >= 14 ? 5 : 3}px">
+        <span style="font-size:${fs}px;line-height:1;font-weight:800;color:${l.main}">${label}</span>
+        <span style="font-size:12px;line-height:1;font-weight:600;color:${l.hint}">${hint}</span></div>`;
+    };
+    const rows = [
+      [['C', 'A'], ['D', 'S'], ['E', 'D'], ['F', 'F'], ['G', 'G'], ['A', 'H'], ['B', 'J']].map((n) => st('white', n[0], n[1])),
+      [['C#', 'W'], ['D#', 'E'], ['F#', 'T'], ['G#', 'Y'], ['A#', 'U']].map((n) => st('black', n[0], n[1]))
+        .concat([st('ctl', 'AUTO', 'Q'), st('pitch', 'A4−', '−'), st('pitch', 'A4+', '=')]),
+      [st('ctl', 'START', 'enter', 1.6), st('ctl', 'MENU', 'space', 4)],
+    ];
+    return `<div style="display:flex;flex-direction:column;gap:12px">
+      <div class="section-title">${title} <span>${sub}</span></div>
+      ${rows.map((r) => `<div style="display:flex;gap:10px">${r.join('')}</div>`).join('')}</div>`;
+  };
+  const el = document.getElementById('stickers');
+  el.style.cssText = 'padding:48px 48px 40px;background:#fff;color:#14141c;gap:30px';
+  el.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:flex-end;gap:20px"><img src="wordmark-ink.svg" alt="V-Tune" style="height:40px;display:block"><h1 style="font-size:26px">Keycap stickers</h1></div>
+      <p style="font-size:13px;line-height:1.5;color:#4a4a5c;max-width:640px">Print on full-sheet A4 sticker paper at <b style="color:#14141c">100% / Actual size</b>. Cut on the grey outlines. The small letter on each sticker is the key it goes on.</p>
+    </div>
+    ${set('LAPTOP · 14 MM', 'MacBook and most laptop keys', 14, looks)}
+    ${set('DESKTOP · 12 MM', 'full-size and mechanical keyboards', 12, looks)}
+    ${set('LOW-INK · 14 MM', 'outlines only, for plain paper and tape', 14, outline)}
+    <div style="margin-top:auto;display:flex;justify-content:space-between;gap:24px;font-size:12px;line-height:1.5;color:#4a4a5c;border-top:1px solid #d6d6e0;padding-top:14px">
+      <span>Measure a key top first: most laptops take 14 mm, most desktop keyboards 12 mm.</span><span>vtune-app.com</span>
+    </div>`;
+}
+
+renderCard('dark', 'card');
+renderCard('light', 'card-light');
+// ?sheet=<id> shows that one sheet alone, edge to edge (used to make the
+// website's preview images).
+const only = new URLSearchParams(location.search).get('sheet');
+if (only) {
+  document.querySelector('.toolbar').remove();
+  document.querySelectorAll('.sheet').forEach((el) => { if (el.id !== only) el.remove(); });
+  document.body.style.background = 'none';
+  const wrap = document.querySelector('.sheets');
+  wrap.style.padding = '0';
+  wrap.querySelector('.sheet').style.boxShadow = 'none';
+}
+renderStrip();
+renderStickers();
+</script>
+</body>
+</html>
