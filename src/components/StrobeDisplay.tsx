@@ -3,6 +3,7 @@ import { useTunerStore } from '../store/tunerStore';
 import { getDisplayName, formatHz } from '../utils/notes';
 import { playTone, stopTone, playBeep } from '../audio/PitchPipe';
 import { micLiveness, mixRgba, type Rgba } from './bgSignal';
+import { STANDARD_A4 } from './ReferenceWarning';
 import { frameDelta, strobeAdvanceFromPhaseDelta, PitchJitter } from '../utils/strobe';
 import { getAudioContext } from '../audio/AudioEngine';
 
@@ -238,6 +239,11 @@ export function StrobeDisplay() {
     const AH: Rgba = [255, 255, 255, 0.5];                                 // active hz
     const RS: Rgba = dark ? [40, 40, 54, 1] : [150, 152, 162, 0.7];       // resting separator
     const AS: Rgba = dark ? [30, 30, 42, 1] : [42, 42, 56, 0.85];         // active separator
+    // A4 off 440 → each band's note name takes the header warning's chip
+    // treatment (ReferenceWarning: 14% amber fill, 60% amber outline) and its
+    // Hz gets the same fill and outline, so the numbers you tune against carry the warning.
+    const refOff = state.referenceFreq !== STANDARD_A4;
+    const amberRgb = dark ? '255, 200, 0' : '198, 148, 0'; // --accent-yellow
     const PAL = {
       bandBg:    mixRgba(RB, AB, d),
       bandBgSel: mixRgba([RB[0] + 12, RB[1] + 12, RB[2] + 14, RB[3]], [AB[0] + 12, AB[1] + 12, AB[2] + 14, AB[3]], d),
@@ -533,17 +539,17 @@ export function StrobeDisplay() {
       ctx.fillText('♪', PIPE_ICON_W / 2, y + bandHeight / 2);
 
       // Band note name — shifted right of the icon strip
-      const labelColor = isSelected ? '#06b6d4' : PAL.label;
-      ctx.fillStyle = labelColor;
       // Scales with the band, and keeps scaling all the way down. The floor
       // used to be 32px, which meant that once the analyser was dragged tall
       // enough to squeeze the bands under ~46px the label stopped shrinking
       // and began overflowing the band it belongs to.
       const labelSize = Math.min(56, Math.max(15, bandHeight * 0.62));
-      ctx.font = `bold ${labelSize}px "JetBrains Mono", monospace`;
+      const labelFont = `bold ${labelSize}px "JetBrains Mono", monospace`;
+      const labelText = `${getDisplayName(band.noteName, noteNaming)}${band.octave}`;
+      const labelX = PIPE_ICON_W + 6;
+      const labelY = y + bandHeight / 2 - labelSize * 0.15;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${getDisplayName(band.noteName, noteNaming)}${band.octave}`, PIPE_ICON_W + 6, y + bandHeight / 2 - labelSize * 0.15);
 
       // Frequency below label — slightly smaller on narrow viewports, with
       // 8px of breathing room between it and the note label above
@@ -551,13 +557,30 @@ export function StrobeDisplay() {
       // Tracks the label rather than sitting at a fixed size, or it collides
       // with it as soon as the band gets short.
       const hzFontSize = Math.max(8, Math.min(isNarrow ? 13 : 16, bandHeight * 0.17));
-      ctx.font = `${hzFontSize}px "JetBrains Mono", monospace`;
+      const hzFont = `${hzFontSize}px "JetBrains Mono", monospace`;
       // With a custom target, the band is showing a number the user typed
       // — round it to a tenth and it stops being their number. Standard
       // targets keep the tidier one-decimal readout.
       const hzText = `${centsOffset !== 0 ? formatHz(band.frequency) : band.frequency.toFixed(1)} Hz`;
-      const hzX = PIPE_ICON_W + 6;
+      const hzX = labelX;
       const hzY = y + bandHeight / 2 + labelSize * 0.35 + 8;
+
+      ctx.font = labelFont;
+      // Reference off 440: the letters become the header chip — hollowed out
+      // to the band's own background, 14% amber over that (the chip's fill),
+      // then a 1px outline at 60% amber.
+      const chipLabel = refOff && !isSelected;
+      ctx.fillStyle = isSelected ? '#06b6d4' : chipLabel ? PAL.bandBg : PAL.label;
+      ctx.fillText(labelText, labelX, labelY);
+      if (chipLabel) {
+        ctx.fillStyle = `rgba(${amberRgb}, 0.14)`;
+        ctx.fillText(labelText, labelX, labelY);
+        ctx.strokeStyle = `rgba(${amberRgb}, 0.6)`;
+        ctx.lineWidth = 1;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(labelText, labelX, labelY);
+      }
+      ctx.font = hzFont;
 
       // A cents offset means this target isn't the standard one for the
       // note, and the band is where you're actually looking while tuning —
@@ -585,9 +608,19 @@ export function StrobeDisplay() {
         ctx.stroke();
         ctx.fillStyle = '#a855f7';
       } else {
-        ctx.fillStyle = PAL.hz;
+        // Reference off 440: same fill as the letters above — the band's
+        // background with 14% amber over it.
+        ctx.fillStyle = refOff ? PAL.bandBg : PAL.hz;
       }
       ctx.fillText(hzText, hzX, hzY);
+      if (refOff && centsOffset === 0) {
+        ctx.fillStyle = `rgba(${amberRgb}, 0.14)`;
+        ctx.fillText(hzText, hzX, hzY);
+        ctx.strokeStyle = `rgba(${amberRgb}, 0.7)`;
+        ctx.lineWidth = 0.5;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(hzText, hzX, hzY);
+      }
 
       // Cents deviation on right — show during live signal, or during
       // decay only if we WERE in tune (so a wrong, red reading doesn't
