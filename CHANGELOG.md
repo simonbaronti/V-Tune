@@ -4,6 +4,24 @@ All notable changes to V-Tune are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and V-Tune follows
 [semantic versioning](https://semver.org/).
 
+## [1.4.0] — 2026-12-18
+
+### Added
+- **Step through notes with the arrow keys.** On a keyboard, ← and → now
+  move the target to the previous or next note. On Chromatic that's a
+  semitone; with a scale chosen, they walk that scale's notes only and stop
+  at the top and bottom note. Like the note keys, they work while AUTO is
+  off. The keyboard map (and the user guide) lists them.
+
+### Changed
+- **You can't miss a reference pitch that isn't 440 Hz any more.** One
+  stray press of + or − used to move A4 with nothing on the main screen to
+  say so. Now, whenever A4 isn't 440, an amber chip in the header shows the
+  value (for example *A4 = 441.0 Hz*) with a **Reset to 440** button, the
+  A4 field turns amber, and the note names and frequencies on the strobe
+  bands pick up the same amber outline. If you tune to 432 or 442 on
+  purpose, nothing else changes: you'll simply see your reference.
+
 ## [1.3.9] — 2026-11-17
 
 ### Fixed
